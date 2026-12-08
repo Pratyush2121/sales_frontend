@@ -372,24 +372,26 @@ export const Navbar = () => {
             </>
           )}
 
-          <Link
-            to="/inventory"
-            onClick={() => setMobileMenuOpen(false)}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.5rem',
-              padding: '0.5rem 0.75rem',
-              borderRadius: '6px',
-              color: '#0f172a',
-              background: location.pathname.startsWith('/inventory') ? '#eff6ff' : '#f8fafc',
-              textDecoration: 'none',
-              fontWeight: 600,
-              fontSize: '0.85rem',
-            }}
-          >
-            <Boxes size={16} color="#2563eb" /> Master Inventory
-          </Link>
+          {role === 'master_admin' && (
+            <Link
+              to="/inventory"
+              onClick={() => setMobileMenuOpen(false)}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.5rem',
+                padding: '0.5rem 0.75rem',
+                borderRadius: '6px',
+                color: '#0f172a',
+                background: location.pathname.startsWith('/inventory') ? '#eff6ff' : '#f8fafc',
+                textDecoration: 'none',
+                fontWeight: 600,
+                fontSize: '0.85rem',
+              }}
+            >
+              <Boxes size={16} color="#2563eb" /> Master Inventory
+            </Link>
+          )}
 
           {role === 'master_admin' && (
             <>

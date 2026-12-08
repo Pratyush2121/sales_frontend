@@ -20,7 +20,10 @@ export const MasterDashboardView = () => {
   const [summary, setSummary] = useState(null);
   const [sites, setSites] = useState([]);
   const [selectedSiteId, setSelectedSiteId] = useState('');
-  const [siteRollup, setSiteRollup] = useState(null);
+  const [rollup, setRollup] = useState(null);
+  const [rollupRevision, setRollupRevision] = useState(0);
+  const siteRollup = rollup?.siteId === selectedSiteId ? rollup.data : null;
+  const rollupError = rollup?.siteId === selectedSiteId ? rollup.error : null;
   const [allUsers, setAllUsers] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -55,10 +58,20 @@ export const MasterDashboardView = () => {
   }, []);
 
   useEffect(() => {
-    if (selectedSiteId) {
-      fetchSiteRollup(selectedSiteId);
-    }
-  }, [selectedSiteId]);
+    if (!selectedSiteId) return;
+    const controller = new AbortController();
+    setRollup(null);
+    api.get('/dashboard/' + selectedSiteId, { signal: controller.signal })
+      .then(({ data }) => {
+        if (!controller.signal.aborted) setRollup({ siteId: selectedSiteId, data });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setRollup({ siteId: selectedSiteId, error: 'Could not load site details.' });
+        }
+      });
+    return () => controller.abort();
+  }, [selectedSiteId, rollupRevision]);
 
   const fetchDashboardData = async () => {
     setLoading(true);
@@ -80,15 +93,6 @@ export const MasterDashboardView = () => {
       console.error('Error fetching dashboard summary:', err);
     } finally {
       setLoading(false);
-    }
-  };
-
-  const fetchSiteRollup = async (siteId) => {
-    try {
-      const res = await api.get(`/dashboard/${siteId}`);
-      setSiteRollup(res.data);
-    } catch (err) {
-      console.error('Error fetching site rollup:', err);
     }
   };
 
@@ -131,7 +135,7 @@ export const MasterDashboardView = () => {
 
       setShowSiteModal(false);
       fetchDashboardData();
-      if (selectedSiteId) fetchSiteRollup(selectedSiteId);
+      if (selectedSiteId) setRollupRevision(value => value + 1);
     } catch (err) {
       alert(err.response?.data?.message || 'Failed to save site details');
     } finally {
@@ -202,7 +206,7 @@ export const MasterDashboardView = () => {
       }
 
       setShowPhaseModal(false);
-      fetchSiteRollup(selectedSiteId);
+      setRollupRevision(value => value + 1);
     } catch (err) {
       alert(err.response?.data?.message || 'Failed to save payment phase');
     } finally {
@@ -331,6 +335,7 @@ export const MasterDashboardView = () => {
         </div>
 
         {/* SITE ROLLUP DISPLAY */}
+        {rollupError && <p role="alert">{rollupError}</p>}
         {siteRollup && (
           <div>
             {/* Total Cost Strip */}

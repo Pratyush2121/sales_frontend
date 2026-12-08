@@ -8,7 +8,6 @@ import {
   User,
   ShieldCheck,
   Edit,
-  Trash2,
   AlertTriangle,
   Building2,
   CheckCircle2,
@@ -28,8 +27,6 @@ export const AuditLogView = () => {
   const [submittingEdit, setSubmittingEdit] = useState(false);
 
   // Delete Modal State
-  const [deletingLog, setDeletingLog] = useState(null);
-  const [submittingDelete, setSubmittingDelete] = useState(false);
 
   useEffect(() => {
     fetchAuditLogs();
@@ -64,25 +61,9 @@ export const AuditLogView = () => {
       setEditReason('');
       fetchAuditLogs();
     } catch (err) {
-      alert(err.response?.data?.message || 'Failed to edit audit log');
+      alert(err.response?.data?.message || 'Failed to save audit correction');
     } finally {
       setSubmittingEdit(false);
-    }
-  };
-
-  const handleDeleteSubmit = async () => {
-    if (!deletingLog) return;
-    setSubmittingDelete(true);
-
-    try {
-      await api.delete(`/audit-log/${deletingLog._id}`);
-
-      setDeletingLog(null);
-      fetchAuditLogs();
-    } catch (err) {
-      alert(err.response?.data?.message || 'Failed to delete audit log');
-    } finally {
-      setSubmittingDelete(false);
     }
   };
 
@@ -180,16 +161,9 @@ export const AuditLogView = () => {
                                   setUpdatedDetails(log.details);
                                 }}
                                 style={{ background: 'none', border: 'none', color: '#64748b', cursor: 'pointer', padding: '2px' }}
-                                title="Edit Entry"
+                                title="Add Correction"
                               >
                                 <Edit size={13} />
-                              </button>
-                              <button
-                                onClick={() => setDeletingLog(log)}
-                                style={{ background: 'none', border: 'none', color: '#dc2626', cursor: 'pointer', padding: '2px' }}
-                                title="Delete Entry"
-                              >
-                                <Trash2 size={13} />
                               </button>
                             </>
                           )}
@@ -210,7 +184,7 @@ export const AuditLogView = () => {
       {editingLog && (
         <div className="modal-overlay">
           <div className="modal-content">
-            <h3 style={{ marginBottom: '0.75rem', color: '#0f172a', fontSize: '1.05rem' }}>Edit Audit Log Entry</h3>
+            <h3 style={{ marginBottom: '0.75rem', color: '#0f172a', fontSize: '1.05rem' }}>Add Audit Correction</h3>
             <form onSubmit={handleEditSubmit}>
               <div className="input-group">
                 <label>Updated Details *</label>
@@ -240,31 +214,10 @@ export const AuditLogView = () => {
                   Cancel
                 </button>
                 <button type="submit" className="btn btn-primary" style={{ flex: 1 }} disabled={submittingEdit}>
-                  {submittingEdit ? 'Saving...' : 'Save Audit Entry'}
+                  {submittingEdit ? 'Saving...' : 'Save Correction'}
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
-
-      {/* DELETE MODAL */}
-      {deletingLog && (
-        <div className="modal-overlay">
-          <div className="modal-content">
-            <h3 style={{ marginBottom: '0.75rem', color: '#dc2626', fontSize: '1.05rem' }}>Delete Audit Entry</h3>
-            <p style={{ color: '#475569', fontSize: '0.85rem', marginBottom: '1rem' }}>
-              Are you sure you want to delete this log entry?
-            </p>
-
-            <div style={{ display: 'flex', gap: '0.5rem' }}>
-              <button type="button" className="btn btn-secondary" style={{ flex: 1 }} onClick={() => setDeletingLog(null)}>
-                Cancel
-              </button>
-              <button type="button" className="btn btn-danger" style={{ flex: 1 }} onClick={handleDeleteSubmit} disabled={submittingDelete}>
-                {submittingDelete ? 'Deleting...' : 'Confirm Delete'}
-              </button>
-            </div>
           </div>
         </div>
       )}

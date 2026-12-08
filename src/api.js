@@ -18,6 +18,8 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
+let pendingRefresh;
+
 // Response interceptor to handle token refresh
 api.interceptors.response.use(
   (response) => response,
@@ -26,18 +28,28 @@ api.interceptors.response.use(
     if (
       error.response &&
       error.response.status === 401 &&
+      originalRequest &&
+      originalRequest.url !== '/auth/login' &&
       !originalRequest._retry
     ) {
       originalRequest._retry = true;
       const refreshToken = localStorage.getItem('sitemaster_refresh_token');
       if (refreshToken) {
         try {
-          const res = await axios.post(`${baseURL}/auth/refresh`, { refreshToken });
-          localStorage.setItem('sitemaster_token', res.data.token);
-          localStorage.setItem('sitemaster_refresh_token', res.data.refreshToken);
-          api.defaults.headers.common.Authorization = `Bearer ${res.data.token}`;
+          if (!pendingRefresh) {
+            pendingRefresh = axios.post(baseURL + '/auth/refresh', { refreshToken })
+              .then(({ data }) => {
+                if (localStorage.getItem('sitemaster_refresh_token') !== refreshToken) return;
+                localStorage.setItem('sitemaster_token', data.token);
+                localStorage.setItem('sitemaster_refresh_token', data.refreshToken);
+              }).finally(() => {
+                pendingRefresh = undefined;
+              });
+          }
+          await pendingRefresh;
           return api(originalRequest);
-        } catch (refreshErr) {
+        } catch {
+          if (localStorage.getItem('sitemaster_refresh_token') !== refreshToken) throw error;
           localStorage.removeItem('sitemaster_token');
           localStorage.removeItem('sitemaster_refresh_token');
           localStorage.removeItem('sitemaster_user');

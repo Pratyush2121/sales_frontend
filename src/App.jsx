@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 import { Navbar } from './components/Navbar';
@@ -8,8 +8,10 @@ import { AdminRequestsView } from './pages/AdminRequestsView';
 import { MasterDashboardView } from './pages/MasterDashboardView';
 import { InventoryHubView } from './pages/InventoryHubView';
 import { AuditLogView } from './pages/AuditLogView';
-import { SiteFinanceView } from './pages/SiteFinanceView';
 import { WelcomeGuideModal } from './components/WelcomeGuideModal';
+
+const SiteFinanceView = lazy(() => import('./pages/SiteFinanceView')
+  .then(({ SiteFinanceView }) => ({ default: SiteFinanceView })));
 
 // Protected Route Wrapper
 const ProtectedRoute = ({ children, allowedRoles }) => {
@@ -76,7 +78,9 @@ export function App() {
             path="/site-finance"
             element={
               <ProtectedRoute allowedRoles={['admin', 'master_admin']}>
-                <SiteFinanceView />
+                <Suspense fallback={<p role="status">Loading finance ledger?</p>}>
+                  <SiteFinanceView />
+                </Suspense>
               </ProtectedRoute>
             }
           />
@@ -102,7 +106,7 @@ export function App() {
           <Route
             path="/inventory"
             element={
-              <ProtectedRoute allowedRoles={['master_admin', 'admin', 'supervisor']}>
+              <ProtectedRoute allowedRoles={['master_admin']}>
                 <InventoryHubView />
               </ProtectedRoute>
             }

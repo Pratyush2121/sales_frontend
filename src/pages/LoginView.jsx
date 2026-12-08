@@ -142,6 +142,7 @@ export const LoginView = () => {
               disabled={loading}
             >
               {loading ? 'Logging in...' : 'Sign In'} <ArrowRight size={16} />
+            </button>
           </form>
         </div>
       </div>
